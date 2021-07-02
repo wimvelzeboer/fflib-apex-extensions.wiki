@@ -28,5 +28,5 @@ Take a look at the SObjects primitive domain, it is the new source for extending
 - Ids
 - Integers
 - Longs
-- [SObjects](./Domain SObjects)
+- [SObjects](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Domain-SObjects)
 - Strings
