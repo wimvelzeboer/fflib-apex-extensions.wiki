@@ -8,7 +8,7 @@ Introducing many advanced features on top of the Apex Enterprise Patterns
 ## Contents
 This extension pack includes the following features
 
-- [Application Class](./docs/application-factories.md) based on interface structure
+- [Application Class](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/application-factories) based on interface structure
 - [Primitive domains](./docs/primitive-domains.md)
 - [A common criteria based filter](./docs/criteria-based-filter.md) for Domains and Selector
 - [Misc Utils](./docs/utils.md)

@@ -28,5 +28,5 @@ Take a look at the SObjects primitive domain, it is the new source for extending
 - Ids
 - Integers
 - Longs
-- [SObjects](domains/sobject.md)
+- [SObjects](./Domain SObjects)
 - Strings
