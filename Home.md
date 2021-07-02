@@ -9,13 +9,13 @@ Introducing many advanced features on top of the Apex Enterprise Patterns
 This extension pack includes the following features
 
 - [Application Class](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/application-factories) based on interface structure
-- [Primitive domains](./docs/primitive-domains.md)
-- [A common criteria based filter](./docs/criteria-based-filter.md) for Domains and Selector
-- [Misc Utils](./docs/utils.md)
+- [Primitive domains](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/primitive-domains)
+- [A common criteria based filter](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/criteria-based-filter) for Domains and Selector
+- [Misc Utils](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/utils)
 
 ## Howto's
 
-- [How to adapt](./docs/how-to-adapt.md) when coming from fflib-apex-common
+- [How to adapt](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/how-to-adapt) when coming from fflib-apex-common
 
 ## Donations
 
