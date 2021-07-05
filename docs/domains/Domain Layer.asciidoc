@@ -1,12 +1,3 @@
-Domain Layer
-===========
-Optional Author Name <optional@author.email>
-Optional version, optional date
-:Author:    Wilhelmus G.J. Velzeboer
-:Email:     wim@velzeboer.nl
-:Date:      2021
-:Revision:  version 1
-
 The domain is one of the three core layers of the https://martinfowler.com/eaaCatalog/domainModel.html[Separation of Concern] design pattern.
 
 It is a wrapper around a list of objects and it contains both data and behavior. 
