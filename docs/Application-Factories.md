@@ -9,21 +9,28 @@
 ### Interface structure
 The existing Application factories of the 
 [apex-commons](https://github.com/apex-enterprise-patterns/fflib-apex-common)
-do not have interfaces, therefore it is hard to replace their implementations. The fflib-apex-extensions add an interface structure and includes multiple implementations for you to choose from.
+are not based on an interface structure, therefore it is hard to replace their implementations. 
+The fflib-apex-extensions adds an interface structure and includes multiple implementations for you to choose from.
 
-The [classic](#classic) implementation is fully backward compatible and in the well known familiar structure.
+When you are already confortamble with the implementation of [apex-commons] and don't want to change too much, then the [classic](#classic) implementation is your thing.
+It is fully backward compatible and in the well known familiar structure with predefined static maps relating the interface to its implementation.
 
-The interfaces adds the following added features
+This interface structure adds a number of useful methods for you application;
 
 - fflib_IServiceFactory
-    - [replaceWith](#fflib_iservicefactory---replacewith)
+    - [replaceWith](#fflib_iservicefactory---replacewith) <br/>
+    This replaces an existing link in realtime between an interface-type to its [Service class](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Service-Layer) implementation (a binding) for another. This method can also be used to add a new binding on the fly.    
+      
 - fflib_ISelectorFactory
-    - [selectById](#fflib_iselectorfactory---selectbyid) _(method overload)_
-    - [replaceWith](#fflib_iselectorfactory---replacewith)
+    - [selectById](#fflib_iselectorfactory---selectbyid) _(method overload)_ <br/>
+      This method overload has one additional argument accepting an SObjectType. This will avoid that time is spent to extract the SObjectType from the given `Set<Id>` and to validate that all members are of the same type.
+    - [replaceWith](#fflib_iselectorfactory---replacewith) <br/>
+      This replaces an existing link in realtime between an SObjectType to its [Selector class](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Selector-Layer) implementation (a binding) for another. This method can also be used to add a new binding on the fly.
     - [setMock](#fflib_iselectorfactory---setmock) _(method overload)_
 - fflib_IDomainFactory
     - [newInstance](#fflib_idomainfactory---newinstance) _(method overload)_
-    - [replaceWith](#fflib_idomainfactory---replacewith)
+    - [replaceWith](#fflib_idomainfactory---replacewith) <br/>
+      This replaces an existing link in realtime between an SObjectType to the [Domain class](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Domain-Layer) implementation (a binding) for another. This method can also be used to add a new binding on the fly.
     - [setMock](#fflib_idomainfactory---setmock) _(method overload)_
 
 

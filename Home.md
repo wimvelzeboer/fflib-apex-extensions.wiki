@@ -3,19 +3,26 @@
 Extensions for the fflib-apex-common Library.  
 Introducing many advanced features on top of the Apex Enterprise Patterns
 
-
-
 ## Contents
-This extension pack includes the following features
+- Separation of Concerns
+    - Domain Layer
+    - Selector Layer
+    - Service Layer
+    - Complete picture
+- How to structure your project
+- [What you need to know when coming from fflib-apex-common](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/how-to-adapt)
 
-- [Application Class](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/application-factories) based on interface structure
-- [Primitive domains](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/primitive-domains)
-- [A common criteria based filter](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/criteria-based-filter) for Domains and Selector
-- [Misc Utils](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/utils)
+- Available features
+    - [Application Factories](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/application-factories) based on interface structure
+    - [Primitive domains](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/primitive-domains) when and how to use them
+    - [A common criteria based filter](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/criteria-based-filter) for Domains and Selector
+    - [Misc Utils](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/utils)
+  
+- Hand on trainings
+    - How to translate a user-story into code
+    
 
-## Howto's
 
-- [How to adapt](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/how-to-adapt) when coming from fflib-apex-common
 
 ## Donations
 

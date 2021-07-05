@@ -1,0 +1,25 @@
+|===
+| Getter name signature | Description | Example
+
+| get _FieldName_
+| Get all the values from one particular field. +
+Use a plural version of the field name.
+| List<String> getNames()
+
+| get _FieldName_ By _FieldName_
+| Get a map with the values of the given first field name grouped by the values of the second field name
+| Map<Id, String> getNameById()
+
+| getBy _FieldName_
+| Get a map of domains grouped by the given field value
+| Map<String, Accounts> getByShippingCountry()
+
+| getRecords
+| Get a list of all the records of the domain
+| // for all records +
+public List<Account> getRecords();
+
+ // for a subset of records (used by filter methods) +
+private List<Account> getRecords(fflib_Criteria criteria);
+
+|===
