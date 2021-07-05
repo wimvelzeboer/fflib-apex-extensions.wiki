@@ -7,8 +7,8 @@ The only concern/context known to the behavior is the List of objects the domain
 The behavior part of the domain only has four types of methods;
 
 1. <<#getter-methods, Getters>> - Retrieve information for the objects inside the domain
-1. xref:_setter_methods[Setters] - Change data on the objects in the domain
-1. xref:_selector_methods[Selectors] - Select a subset of records based on criteria and returns another domain with the result
+1. <<#setter-methods, Setters>> - Change data on the objects in the domain
+1. <<#selector-methods, Selectors>> - Select a subset of records based on criteria and returns another domain with the result
 1. Business logic - a collection of calls to its getters, setters and selectors
 
 **A graphical overview**
