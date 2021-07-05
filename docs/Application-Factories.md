@@ -182,7 +182,38 @@ public class Application
 ```
 
 ### Dynamic
+The Dynamic Application Factory allows for realtime dependency injection. It is similar to [force-di](https://github.com/apex-enterprise-patterns/force-di), which is written by [Andrew Fawcett](https://github.com/afawcett), but it has a focus on the Separation of Concern design pattern. 
+It allows to configure the implementation binding to an interface or (S)ObjectType via Custom Metadata. 
+The binding can even be replaced in run-time via Apex.
 
+**Architecture**
+
+The design structure below shows how the factories are connected to a single resolver which receives the bindings from the modules. 
+The default module, if none is provided, is using a selector to query the data from the Custom Metadata object fflib_AppBinding__mdt. 
+```
++------------------+
+| Service Factory  |---+
++------------------+   |
+                       |     
++------------------+   |   +----------+    Bindings    +-----------+       +----------+   
+| Selector Factory |---+---| Resolver | <--------------| Module(s) | <-----| Selector | 
++------------------+   |   +----------+                +-----------+ |     +----------+
+                       |                                 +-----------+          |
++------------------+   |                                                        |
+|  Domain Factory  |---+                                                 +---------------+ 
++------------------+                                                    / Custom Metadata \
+```
+
+
+
+
+#### The Application Class
+In the application class we start with configuring the Binding Resolver, which is responsible for loading and resolving the bindings for the Factories.
+If you want to store the binding in another way than in the default Custom Metadata object fflib_AppBinding__mdt, Than you can provide the resolver with a custom module (AppBindingModule).
+
+
+The Factory properties only need a minimal amount of configuration, they require a reference to the binding resolver and the Sharing Mode is optional. 
+If no sharing-mode is provided the default will be used.
 
 **Example**
 ```apex
@@ -204,7 +235,12 @@ public class Application
             new fflib_DynamicServiceFactory(bindingResolver)
                     .setSharingMode(fflib_SharingMode.WithSharing);
 
-    public static final fflib_ISelectorFactory Selector = new fflib_DynamicSelectorFactory(bindingResolver);
+    public static final fflib_ISelectorFactory Selector = 
+            new fflib_DynamicSelectorFactory(bindingResolver);
+  
+    public static final fflib_ISelectorFactory WithoutSharingSelector = 
+            new fflib_DynamicSelectorFactory(bindingResolver)
+                    .setSharingMode(fflib_SharingMode.WithoutSharing);
 
     public static final fflib_IDomainFactory Domain = new fflib_DynamicDomainFactory(bindingResolver);
 }
