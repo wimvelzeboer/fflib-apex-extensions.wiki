@@ -205,7 +205,7 @@ List<Account> records =
 == Setter Methods
 Setter methods change data in the (S)Objects on the list the domain contains. These methods accept data or values in the most primitive form.
 
-It is important to remember the xref:_basic_rules[first rule], to always target all the records in the domain.
+It is important to remember the xref:basic-rules[first rule], to always target all the records in the domain.
 So, these setter methods changes the data an *_all objects_* contained by the domain.
 If data only needs to be modified on just a sub-set of (S)Objects, then you need to chain the setter method onto a selector method.
 [source, java]
