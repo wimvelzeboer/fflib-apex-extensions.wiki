@@ -6,9 +6,14 @@ Introducing many advanced features on top of the Apex Enterprise Patterns
 ## Contents
 - Separation of Concerns
     - [Domain Layer](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Domain-Layer)
-    - Selector Layer
-    - Service Layer
+    - [Selector Layer](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Selector-Layer)
+    - [Service Layer](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Service-Layer)
     - Complete picture
+      - Constants
+      - Controllers
+      - Factories
+      - Trigger/ EventHandlers
+  
 - How to structure your project
 - [What you need to know when coming from fflib-apex-common](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/how-to-adapt)
 
