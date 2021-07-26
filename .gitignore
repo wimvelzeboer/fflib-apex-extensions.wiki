@@ -1,0 +1,7 @@
+# Ignore Intellij config files
+.idea/
+*.iml
+*.iws
+IlluminatedCloud/
+.project.license
+temp/

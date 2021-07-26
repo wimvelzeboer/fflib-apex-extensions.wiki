@@ -9,7 +9,7 @@ Introducing many advanced features on top of the Apex Enterprise Patterns
     - [Selector Layer](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Selector-Layer)
     - [Service Layer](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Service-Layer)
     - Complete picture
-      - Constants
+      - [Constants](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Constants)
       - Controllers
       - Factories
       - Trigger/ EventHandlers
