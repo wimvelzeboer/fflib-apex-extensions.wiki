@@ -1,3 +1,7 @@
+:toc:
+:toc-title: Contents
+:toclevels: 1
+
 A service layer is the main place that contains the high level business logic at its level of abstraction.
 It has business logic which is independent from the caller,
 meaning that every "entry point" should be able to invoke all service methods.
@@ -271,7 +275,23 @@ The public methods of the service layer should primarily accept a list of id's. 
 ```
 
 
+== Method types
 
+=== Business logic method
+These methods are the core of the application, they perform the high level business logic.
+This logic is separated from their execution context, therefore they can be executed from any execution context.
+
+=== Setter methods
+Setter methods can also occur on a Service layer,
+the difference between a domain setter is that these methods perform database operations and their signature is slightly different
+
+[source, java]
+----
+public void setRating(Set<Id> ids, String rating);
+public void setRating(List<Account> records, String rating);
+public void setRating(IAccounts accounts, String rating);
+public void setRating(fflib_ISObjectUnitOfWork unitOfWork, IAccounts accounts, String rating);
+----
 
 == Service class Template
 A service layer consists of mainly three classes. One class acts as an entry point where the service methods can be easily invoked. It contains only static methods and has a private constructor to prevent instantiation.

@@ -1,0 +1,314 @@
+:toc:
+:toc-title: Contents
+:toclevels: 1
+
+## What is a Controller?
+
+A controller is based on the **Facade design pattern** which hides the complexities
+of the system and provides an interface to the client.
+Its purpose is to accept the requests and pass it on to a application (e.g. Service layer method) to finally return its value.
+In the case that an exception is thrown it should rollback any change to the database and return a nicely formatted error message.
+
+The only logic a controller may contain, other than the purpose stated above,
+is to create maps or re-order the data received by the application (services/selectors/domains).
+
+Controllers typically either return data (getters), create/modify data (setters) or they invoke a process (actions).
+
+The principle of the controllers is not limited to the user-interface (UI) but can also be applied on inbound REST Web Services.
+
+
+## Getter methods
+
+When it needs to return data is does the following process:
+
+[ditaa]
+----
+ +----------------------------+
+ | Getter method gets invoked |
+ +----------------------------+
+      |
+      V
+ +---------------+   +--------------------+
+ | Retrieve Data |-->| Sanitise & Convert |
+ +---------------+   +--------------------+
+                               |
+ +-------------+               |
+ | Send return |<--------------+
+ +-------------+
+
+----
+
+### Retrieve Data
+
+Data is retrieved from either a selector if we need to return the raw unmodified (!!) data, +
+or a service when the data is more complex, coming from multiple sources and/or requires data modification.
+
+### Sanitise and convert
+In most cases we need to sanitise and convert the data before it is send, things like;
+
+- removing fields from SObjects where the user doesn't have access to
+- filtering the data based on predefined condition (using selector method from a domain)
+- converting the data in to the response format (e.g. JSON / XML)
+
+This sanitises step is also a very important part of the security of the application.
+All the data contained by variables, that goes past this point is considered safe and checked
+for malicious attempts to hack the application.
+
+### Send return
+Either the requested converted and sanitised data is returned (e.g. Response JSON)
+or an error response if an exception occurred.
+
+### Example snippet
+
+[source, java]
+----
+public with sharing class AccountComponentController
+{
+    // Getter Method Example
+    @AuraEnabled
+    public static String getRating(String recordId)
+    {
+        System.Savepoint savepoint = Database.setSavepoint();
+        try
+        {
+            // Sanitise the input to make sure we have a valid Id
+            Id accountId = Id.valueOf(recordId);
+
+            // Assert that the user has access to the Object
+            fflib_SecurityUtils.checkObjectIsUpdateable(Schema.Account.SObjectType);
+
+            // Retrieve the record
+            IAccounts accounts = Accounts.newInstance(new Set<Id> {accountId});
+            assertAccountsIsNotBlank(accounts, recordId);
+
+            // Return the requested value
+            return accounts.getRating().getFirst();
+        }
+        catch (Exception e)
+        {
+            // Make sure we have database roll-back
+            Database.rollback(savepoint);
+
+            // Translate the exception to something user friendly
+            AuraHandledException auraException = new AuraHandledException(e.getMessage());
+            auraException.setMessage(e.getStackTraceString());  // Optionally add the stack trace
+            throw auraException;
+        }
+    }
+}
+----
+In this example the input is sanitised via casting it to and Id object.
+This is one of the easiest ways of checking the input,
+as Salesforce will throw an exception if the provided string doesn't contain a valid Salesforce Id. +
+In the case where you just only need a string, you probably want to do something like escapeSingleQuotes, etc. Something like:
+```
+    @AuraEnabled
+    public static String getName(String accountName)
+    {
+        ...
+        String name = String.escapeSingleQuotes(accountName);
+        ...
+    }
+```
+
+
+## Setter methods
+
+Setter methods ask the application to create or modify data, following this process:
+
+[ditaa]
+----
+ +----------------------------+
+ | Setter method gets invoked |
+ +----------------------------+
+      |
+      V
+ +-----------------------------------+
+ | Validate, Convert & Sanitise data |
+ +-----------------------------------+
+      |
+      V
+ +------------------------------+
+ | Invoke service setter method |
+ +------------------------------+
+----
+
+### Validate, Convert & Sanitise data
+
+For inbound information it is of the upmost importance to validate that the data is correct and approved for processing.
+Even if data comes from an UI component controller (e.g. JavaScript) that you have developed,
+a controller that already filters and validates the data before sending it to the backend,
+then you still need to repeat the same filters and validations in the service side controller.
+This is to avoid any malicious attempts to hack the application.
+
+The received data will probably also need to be converted to a more readable format by the application.
+An JSON should be converted to primitive types or data-transfer-objects (DTOs).
+Factory classes can be utilised here to convert DTOs into domains.
+
+
+### Example snippet
+The setter method looks very similar like the action method.
+
+[source, java]
+----
+public with sharing class AccountComponentController
+{
+    // Setter Method Example
+    @AuraEnabled
+    public static void setWarmRating(String recordId)
+    {
+        System.Savepoint savepoint = Database.setSavepoint();
+        try
+        {
+            // Sanitise the input to make sure we have a valid Id
+            Id accountId = Id.valueOf(recordId);
+
+            // Assert that the user has access to the Object
+            fflib_SecurityUtils.checkObjectIsUpdateable(Schema.Account.SObjectType);
+
+            // Invoke service setter method
+            AccountsService.setRating(new Set<Id> {accountId}, 'Warm');
+        }
+        catch (Exception e)
+        {
+            // Make sure we have database roll-back
+            Database.rollback(savepoint);
+
+            // Translate the exception to something user friendly
+            AuraHandledException auraException = new AuraHandledException(e.getMessage());
+            auraException.setMessage(e.getStackTraceString());
+            throw auraException;
+        }
+    }
+}
+----
+In this example you see that we query the record via creating a domain,
+and then perform basic domain level logic on the record.
+We can do this as this operation is plain and simple. It doesn't need any other SObjectTypes or filtering,
+if it did then it would have been an "Action method" (see next paragraph).
+
+There is also a UnitOfWork used here, even though the DML operation is very simple.
+The reason for this is to allow for mocking in an unit-test, which avoids any kind of DML operation.
+
+## Action methods
+Actions typically perform a business process and return only a success or failure state.
+The following steps can be identified for action methods, which are quite similar than the Setter process.
+The only difference is that the input is usually minimal, typically limited to a set of Ids.
+
+[ditaa]
+----
+ +----------------------------+
+ | Action method gets invoked |
+ +----------------------------+
+      |
+      V
+ +------------------------------------+
+ | Validate, Convert & Sanitise input |
+ +------------------------------------+
+      |
+      V
+ +--------------------------------------+
+ | Invoke service business logic method |
+ +--------------------------------------+
+
+----
+
+
+### Example snippet
+The setter method looks very similar like the getter method.
+
+[source, java]
+----
+public with sharing class AccountComponentController
+{
+    @AuraEnabled
+    public static void recalculateRating(String recordId)
+    {
+        System.Savepoint savepoint = Database.setSavepoint();
+        try
+        {
+            // Sanitise the input to make sure we have a valid Id
+            Id accountId = Id.valueOf(recordId);
+
+            // Assert that the user has access to the Object
+            fflib_SecurityUtils.checkObjectIsUpdateable(Schema.Account.SObjectType);
+
+            // Invoke service method
+            AccountsService.recalculateRating(new Set<Id> {accountId});
+        }
+        catch (Exception e)
+        {
+            // Make sure we have database roll-back
+            Database.rollback(savepoint);
+
+            // Translate the exception to something user friendly
+            AuraHandledException auraException = new AuraHandledException(e.getMessage());
+            auraException.setMessage(e.getStackTraceString());
+            throw auraException;
+        }
+    }
+}
+----
+
+
+== Unit Test
+
+[source, java]
+----
+@IsTest
+private class AccountComponentControllerTest
+{
+    private static final String WARM = 'Warm';
+
+    @IsTest
+    static void testGetterBehavior()
+    {
+        // GIVEN an Id and a matching record with a 'Warm' Rating
+        Id accountId = fflib_IDGenerator.generate(Account.SObjectType);
+        String recordId = (String) accountId;
+
+        Account record = new Account(Id = accountId, Rating = WARM);
+        IAccounts domain = Accounts.newInstance(new List<Account>{ record });
+
+        Application.Domain.setMock(domain);
+
+        // WHEN - we try to get the rating value for the record with the provided Id
+        System.Test.startTest();
+        String result = AccountComponentController.getRating(recordId);
+        System.Test.stopTest();
+
+        // THEN - the return should be 'Warm'
+        System.assertEquals(WARM, result);
+    }
+
+    @IsTest
+    static void testGetterBehavior_CaptureException()
+    {
+        // GIVEN - we have an invalid record Id
+        String recordId = 'InvalidIdString';
+
+        // WHEN - we try to get the rating that that recordId
+        System.Test.startTest();
+        Boolean exceptionThrown = false;
+        try
+        {
+            // No need to capture the return value, just execute the logic
+            AccountComponentController.getRating(recordId);
+        }
+        catch (AuraHandledException e)
+        {
+            exceptionThrown = true;
+        }
+        System.Test.stopTest();
+
+        // THEN - an exception should have been thrown
+        System.assert(exceptionThrown, 'Expected an AuraHandled Exception');
+    }
+}
+----
+
+
+## Resources
+
+link:https://github.com/wimvelzeboer/fflib-apex-extensions-samplecode/blob/main/sfdx-source/force-app/main/default/classes/controllers/AccountComponentController.cls[Controller Class Example] +
+link:https://github.com/wimvelzeboer/fflib-apex-extensions-samplecode/blob/main/sfdx-source/force-app/main/tests/classes/controllers/AccountComponentControllerTest.cls[Controller Unit-Test Example]
