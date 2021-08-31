@@ -1,0 +1,61 @@
+:toc:
+:toc-title: Contents
+:toclevels: 2
+
+## What a trigger handler should do
+
+The trigger handler get executed when database changes occurs,
+and it should listen for the exact requirement in changes and invoke the appropriate high-level
+(link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Selector-Layer[Service])
+or low-level
+(link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Domain-Layer[Domain]) business logic.
+
+
+
+## Example
+
+[source, java]
+----
+public with sharing class AccountsTriggerHandler extends fflib_SObjectDomain
+{
+    public AccountsTriggerHandler(List<Account> records)
+    {
+        super(records, Schema.Account.SObjectType);
+    }
+
+    public override void onBeforeInsert()
+    {
+        recalculateRating();
+    }
+
+    public override void onBeforeUpdate(Map<Id, SObject> existingRecords)
+    {
+        onChangedNumberOfEmployeesRecalculateRating();
+    }
+
+    private void onChangedNumberOfEmployeesRecalculateRating()
+    {
+        List<SObject> changedRecords =
+            getChangedRecords(new Set<SObjectField> {Schema.Account.NumberOfEmployees});
+
+        if (changedRecords.isEmpty()) return;
+
+        new AccountsTriggerHandler(changedRecords)
+                .recalculateRating();
+    }
+
+    private void recalculateRating()
+    {
+        Accounts.newInstance(getRecords())
+                .recalculateRating();
+    }
+
+    public class Constructor implements fflib_SObjectDomain.IConstructable
+    {
+        public fflib_SObjectDomain construct(List<SObject> sObjectList)
+        {
+            return new AccountsTriggerHandler(sObjectList);
+        }
+    }
+}
+----
