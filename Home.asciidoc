@@ -46,7 +46,7 @@ link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Service-Layer[Se
 link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Trigger-Handler[TriggerHandler] +
 link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Batchable-Apex[Batch Apex] +
 Scheduled Apex +
-link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Controllers/WebService[WebService] +
+link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/WebService[WebService] +
 Inbound Email Handler +
 
 | link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Constants[Constants] +
