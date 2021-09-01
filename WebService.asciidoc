@@ -324,14 +324,14 @@ Calls a business process to remove data.
 
 
 ## Versioning
-Always include versioning when developing webservices. They can be used by different third-party integrating applications,
-they can not upgrade all at once when a new update is done for the REST WebService.
-As you can see the examples contains a version number in the UrlMapping:
+Always include versioning when developing webservices. Webservices can be used by multiple applications intergrating into your application,
+they cannot upgrade all at once when you release a new update of the REST WebService. +
+As you can see these examples, they contain a version number in the UrlMapping:
 ```java
 @RestResource(UrlMapping='/AccountRating/v1.0')
 global with sharing class AccountRatingWebService { ... }
 ```
-When a new version comes, you clone the class and update the version number.
+When you create a a new version of the REST WebService, you clone the latest version of the apex class and update the version number.
 You keep the old version for a while available so that integrating applications have time to upgrade,
 but make sure you plan for its removal, otherwise it will stay there indefinitely.
 ```java
