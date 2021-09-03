@@ -64,8 +64,9 @@ UnitOfWork +
 
 ### Roadmap features
 
-- **Queued Actions** +
-A replacement for the scheduled actions of process builder flows, as it is difficult to update flows with scheduled actions. This feature contains a queue object with actions and scheduled jobs to execute the actions when they are scheduled. Events are used to tell the application that the given action should be performed.
+- **Queued Actions** / **Apex Events** +
+A replacement for the scheduled actions of process builder flows, as it is difficult to update flows with scheduled actions. This feature contains a queue object with actions and scheduled jobs to execute the actions when they are scheduled. Events are used to tell the application that the given action should be performed. +
+See the link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Events[Events documentation] for a full description
 - **Selector Architecture** +
 The selector will be redesigned to that its not coupled to a database. In this new architecture the selector will retrieve data from wherever it is stored. It should not be the concern of a service class calling the selector to know where the data is coming from.
 This new architecture should allow for getting the data from the list below. +
