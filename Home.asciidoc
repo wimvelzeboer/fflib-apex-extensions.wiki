@@ -90,7 +90,7 @@ The queries should also be able to roll-over. Like when the requested record is 
     - link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/User-Story-to-Code[How to translate a user-story into code]
 
 ## How to structure your project
-[What you need to know when coming from fflib-apex-common](https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/how-to-adapt)
+link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/how-to-adapt[What you need to know when coming from fflib-apex-common]
 
 
 
