@@ -188,7 +188,7 @@ insert contacts;
 //  WHEN the ShippingCountry is changing on the account record
 System.Test.startTest();
 account.ShippingCountry = 'Holland';
-update account;		
+update account;        
 System.Test.stopTest();
 ```
 Always embed the test execution inside a startTest and stopTest
@@ -293,10 +293,9 @@ Business logic is best written in the form of a TO paragraph.
 That can help you to bring order and structure.
 
     TO copy Shipping Country to Contacts
-	we get the Shipping Country for each account
-	then select the contacts for each Account
-	and change the mailing country
-    and send the changed records to the database
+    WE get the Shipping Country for each account
+    THEN set the Mailing country on the contacts for each Account
+    AND send the changed records to the database
 
 Ideally this paragraph **is written while refining** the user-story.
 It will give you a clear view what needs to be done **on high level**.
@@ -316,28 +315,30 @@ Now copy the To Paragraph into the method on the Service Layer.
 
 
 ```apex
-public class with sharing AccountsServiceImp
+public class with sharing AccountsServiceImpl
 {
     public void copyShippingCountryToContacts()
     {
 //      TO copy Shipping Country to Contacts
 //      WE get the Shipping Country for each account
-//      THEN set the Mailing country on the contact by its Accounts value
+//      THEN set the Mailing country on the contacts for each Account
+//      AND send the changed records to the database
     }
 }
 ```
 Then translate every line of the method into syntax of your code.
 
 ```apex
-    public void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, Accounts accounts, Contacts contacts)
+    public void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, IAccounts accounts, IContacts contacts)
     {
 //      TO copy Shipping Country to Contacts        
-//      WE get the Shipping Country for each account
+//      we get the Shipping Country for each account
         Map<Id, String> shippingCountryById = accounts.getShippingcountryById();
         
-//      THEN set the Mailing country on the contact by its Accounts value
+//      THEN set the Mailing country on the contacts for each Account
         contacts.setMailingCountryByAccountId(shippingCountryById);
         
+//      AND send the changed records to the database       
         unitOfWork.registerDirty(contacts.getRecords());
     }
 ```
@@ -350,20 +351,20 @@ In that manner different points in our source code can call this logic with slig
 > Sometimes methods already have the records, others only have their Ids. Use method overloading to resolve this.
 
 ```apex
-public class with sharing AccountsServiceImp implements AccountsService
+public class with sharing AccountsServiceImpl implements IAccountsService
 { 
 ```
 
 ```apex
-public interface AccountsService
+public interface IAccountsService
 {
-	void copyShippingCountryToContacts(Set<Id> idSet);
-	void copyShippingCountryToContacts(List<Account> records);
-	void copyShippingCountryToContacts(List<Account> records, List<Contact> contacts);
-	void copyShippingCountryToContacts(Accounts accounts);
-	void copyShippingCountryToContacts(Accounts accounts, Contacts contacts);
-	void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, Accounts accounts);
-	void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, Accounts accounts, Contacts contacts);
+    void copyShippingCountryToContacts(Set<Id> idSet);
+    void copyShippingCountryToContacts(List<Account> records);
+    void copyShippingCountryToContacts(List<Account> records, List<Contact> contacts);
+    void copyShippingCountryToContacts(IAccounts accounts);
+    void copyShippingCountryToContacts(IAccounts accounts, IContacts contacts);
+    void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, IAccounts accounts);
+    void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, IAccounts accounts, IContacts contacts);
 }
 ```
 
@@ -386,14 +387,14 @@ Save and push everything to your Scratch Org.
 
 ### Create implementation
 Now we are ready to write the actual high level business logic in code.
-Let create an implementation for the Accounts Service Layer named `AccountsServiceImp`.
+Let create an implementation for the Accounts Service Layer named `AccountsServiceImpl`.
 
 <div>
 <img src="images/new-file-accountsserviceimp.png" align="left" height="164" width="325" >
 </div>
 
 ```apex
-public with sharing class AccountsServiceImp implements AccountsService
+public with sharing class AccountsServiceImpl implements IAccountsService
 {
 }
 ```
@@ -408,7 +409,7 @@ public with sharing class AccountsServiceImp implements AccountsService
 
 
 ```apex
-public with sharing class AccountsServiceImp implements AccountsService
+public with sharing class AccountsServiceImpl implements IAccountsService
 {
     public void copyShippingCountryToContacts(Set<Id> idSet)
     {
@@ -422,15 +423,15 @@ public with sharing class AccountsServiceImp implements AccountsService
     {
     }
 
-    public void copyShippingCountryToContacts(Accounts accounts)
+    public void copyShippingCountryToContacts(IAccounts accounts)
     {
     }
     
-    public void copyShippingCountryToContacts(Accounts accounts, Contacts contacts)
+    public void copyShippingCountryToContacts(IAccounts accounts, IContacts contacts)
     {
     }
 
-    public void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, Accounts accounts, Contacts contacts)
+    public void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, IAccounts accounts, IContacts contacts)
     {
         ...
     }
@@ -439,38 +440,39 @@ public with sharing class AccountsServiceImp implements AccountsService
 
 **Write method overloads**
 ```apex
-public with sharing class AccountsServiceImp implements AccountsService
+public with sharing class AccountsServiceImpl implements IAccountsService
 {
     public void copyShippingCountryToContacts(Set<Id> idSet)
     {
         copyShippingCountryToContacts(
-                (Accounts) Application.Domain.newInstance(idSet)
+                (IAccounts) Application.Domain.newInstance(idSet)
         );
     }
 
     public void copyShippingCountryToContacts(List<Account> records)
     {
         copyShippingCountryToContacts(
-                (Accounts) Application.Domain.newInstance(records)
+                (IAccounts) Application.Domain.newInstance(records)
         );
     }
 
-    public void copyShippingCountryToContacts(Accounts accounts) {
-        Contacts contacts = Application.Domain.newInstance(
-                ((ContactsSelector) Application.Selector.newInstance(Schema.Contact.SObjectType))
+    public void copyShippingCountryToContacts(IAccounts accounts) 
+    {
+        IContacts contacts = (IContacts) Application.Domain.newInstance(
+                ((IContactsSelector) Application.Selector.newInstance(Schema.Contact.SObjectType))
                         .selectByAccountId(accounts.getRecordIds())
         );
         copyShippingCountryToContacts(accounts, contacts);
     }
     
-    public void copyShippingCountryToContacts(Accounts accounts, Contacts contacts)
+    public void copyShippingCountryToContacts(IAccounts accounts, IContacts contacts)
     {
         fflib_ISObjectUnitOfWork unitOfWork = Application.UnitOfWork.newInstance();
         copyShippingCountryToContacts(unitOfWork, accounts, contacts);
         unitOfWork.commitWork();
     }
 
-    public void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, Accounts accounts, contacts)
+    public void copyShippingCountryToContacts(fflib_ISObjectUnitOfWork unitOfWork, IAccounts accounts, IContacts contacts)
     {
         ...
     }
@@ -488,150 +490,95 @@ The Application class is missing, lets create it.
 ```apex
 public with sharing class Application
 {
-}
-```
+    private static fflib_IAppBindingResolver bindingResolver = new fflib_AppBindingResolver();
 
-Resolve the next missing issue; Application.Domain.
-Add that field on the Application class of the type `fflib_Application.DomainFactory`
-
->  :sparkles: Select "Domain" and use short-key ALT + ENTER and select "create field 'Domain' in 'Application'"
-
-```apex
-public with sharing class Application
-{
-    public static fflib_Application.DomainFactory Domain;
-}
-```
->  :sparkles: Use Live-Template **newdomf** to create a new domain factory
-
-```apex
-public with sharing class Application
-{
-    public static fflib_Application.DomainFactory Domain =
-            new fflib_Application.DomainFactory(
-                    Application.Selector,
-                    new Map<SObjectType, Type>
-                    {
-                            //    Account.SObjectType => AccountsImp.Constructor.class,
-                            //    Contact.SObjectType => ContactsImp.Constructor.class
-                    });
-}
-```
-We can leave the commented files as-is, 
-but apparently the Domain Factory requires a selector. 
-Let's create that one too, on a similar manner.
-
->  :sparkles: Use Live-Template **newself** to create a new domain factory
-
-```apex
-    public static fflib_Application.SelectorFactory Selector =
-            new fflib_Application.SelectorFactory(
-                    new Map<SObjectType, Type>
-                    {
-                            //  Account.SObjectType => AccountsSelectorImp.class,
-                            //  Contact.SObjectType => ContactsSelectorImp.class
-                    });
-```
-
-If we review the missing references again on `AccountsServiceImp`,
-then we see that only the unitOfWork is still missing.
-Let's create it as following:
-
->  :sparkles: Use Live-Template **newuowf** to create the UnitOfWork factory
-
-```apex
-    public static fflib_Application.UnitOfWorkFactory UnitOfWork =
-            new fflib_Application.UnitOfWorkFactory(
+    public static final fflib_IUnitOfWorkFactory UnitOfWork =
+            new fflib_ClassicUnitOfWorkFactory(
                     new List<SObjectType>
                     {
-                            Account.SObjectType,
-                            Contact.SObjectType
-                    });
-```
+                            Schema.Account.SObjectType,
+                            Schema.Contact.SObjectType
+                    }
+            );
 
+    public static final fflib_IServiceFactory Service =
+            new fflib_DynamicServiceFactory(bindingResolver)
+                    .setSharingMode(fflib_SharingMode.WithSharing);
+
+    public static final fflib_ISelectorFactory Selector =
+            new fflib_DynamicSelectorFactory(bindingResolver);
+
+    public static final fflib_IDomainFactory Domain =
+            new fflib_DynamicDomainFactory(bindingResolver, Selector);
+}
+```
 
 **Resolve broken references**
 
 We can now resolve the broken references, the first one is the call `accounts.getShippingcountryById();`.
-Let's create that method on the `Accounts` domain layer interface.
+Let's create that method on the domain layer interface `IAccounts`.
 
 > :sparkles: Set the cursor on the broken references and
 > use the Short-Key **ALT + ENTER**, then select 'Create interface method'
 
 ```apex
-public interface Accounts
+public interface IAccounts 
+        extends fflib_ISObjects
 {
     Map<Id, String> getShippingCountryById();
 }
 ```
 
 The next unresolved reference is the domain layer for Contacts.
-Go ahead and create a new empty interface class named `Contacts`. 
+Go ahead and create a new empty interface class named `IContacts`. 
 
 > :sparkles: Set the cursor on the unresolved reference and
 > use the Short-Key **ALT + ENTER**, then select 'Create interface class'
 
 ```apex
-public interface Contacts
+public interface IContacts
+        extends fflib_ISObjects
 {
 }
 ```
 
 Now we can create a method signature for `setMailingCountryByAccountId` on the Contacts domain.
 
-> :sparkles: Set the cursor on the unresolved method in AccountsServiceImp,
+> :sparkles: Set the cursor on the unresolved method in AccountsServiceImpl,
 > use the Short-Key **ALT + ENTER**, then select 'Create interface method'
 
 ```apex
-public interface Contacts
+public interface IContacts
+        extends fflib_ISObjects
 {
     void setMailingCountryByAccountId(Map<Id, String> shippingCountryById);
 }
 ```
 
-When we extend the Contacts interface from the fflib_ISObjectDomain,
-then we also resolve the issue with the missing `getRecords()` method.
-
-```apex
-public interface Contacts extends fflib_ISObjectDomain
-{
-	void setMailingCountryByAccountId(Map<Id, String> shippingCountryById);
-}
-```
-
 Now we have resolved all the broken references of the method `copyShippingCountryToContacts`
-in the AccountsServiceImp. There are only three broken references left on the `getContacts` method.
+in the AccountsServiceImpl. There are only three broken references left on the `getContacts` method.
 To resolve those we have to create another interface class for `ContactsSelector`
 and a method signature for `selectByAccountId`.
 Finally we need to create a method signature for `getRecordIds` on the Accounts Domain.
 
-> :sparkles: Set the cursor on the highlighted `ContactsSelector` in AccountsServiceImp,
+> :sparkles: Set the cursor on the highlighted `IContactsSelector` in AccountsServiceImpl,
 > use the Short-Key **ALT + ENTER**, then select 'Create interface class'
 
 ```apex
-public interface ContactsSelector
+public interface IContactsSelector
+        extends fflib_ISObjectSelector
 {
 }
 ```
 
-> :sparkles: Set the cursor on the highlighted `selectByAccountId` in AccountsServiceImp,
+> :sparkles: Set the cursor on the highlighted `selectByAccountId` in AccountsServiceImpl,
 > use the Short-Key **ALT + ENTER**, then select 'Create interface method'
 
 ```apex
-public interface ContactsSelector
+public interface IContactsSelector
+        extends fflib_ISObjectSelector
 {
     List<Contact> selectByAccountId(Set<Id> accountsIds);
-}
-```
-
-> :sparkles: Set the cursor on the highlighted `getRecordIds` in AccountsServiceImp,
-> use the Short-Key **ALT + ENTER**, then select 'Create interface method'
-
-```apex
-public interface Accounts
-{
-    Map<Id, String> getShippingCountryById();
-    Set<Id> getRecordIds();
 }
 ```
 
@@ -641,81 +588,98 @@ and it can be push that to the Scratch Org.
 The feature test will obviously fail, 
 but the source code should compile successfully.  
 
+
+## Write Unit-Test
+
+```apex
+@IsTest
+private class AccountsServiceImplTest
+{
+    @IsTest
+    static void testCopyShippingCountryToContacts()
+    {
+        // GIVEN An account with contacts
+        Set<Id> accountIds = new Set<Id>{ fflib_IDGenerator.generate(Account.SObjectType) };
+        Map<Id, String> shippingCountryByAccountId = new Map<Id, String> ();
+        List<Account> accountRecords = new List<Account>();
+        List<Contact> contactRecords = new List<Contact>();
+
+        fflib_ApexMocks mocks = new fflib_ApexMocks();
+        IAccounts accountsDomainMock = (IAccounts) mocks.mock(IAccounts.class);
+        IContacts contactsDomainMock = (IContacts) mocks.mock(IContacts.class);
+        IContactsSelector contactsSelectorMock = (IContactsSelector) mocks.mock(IContactsSelector.class);
+        IAccountsSelector accountsSelectorMock = (IAccountsSelector) mocks.mock(IAccountsSelector.class);
+        fflib_ISObjectUnitOfWork unitOfWorkMock = new fflib_SObjectMocks.SObjectUnitOfWork(mocks);
+
+        mocks.startStubbing();
+        mocks.when(accountsDomainMock.getShippingCountryById()).thenReturn(shippingCountryByAccountId);
+        mocks.when(accountsSelectorMock.selectSObjectsById(accountIds)).thenReturn(accountRecords);
+        mocks.when(accountsDomainMock.getRecordIds()).thenReturn(accountIds);
+        mocks.when(contactsSelectorMock.selectByAccountId(accountIds)).thenReturn(contactRecords);
+        mocks.when(contactsDomainMock.getRecords()).thenReturn(contactRecords);
+        mocks.stopStubbing();
+
+        Application.Domain.setMock(Schema.Account.SObjectType, accountsDomainMock);
+        Application.Domain.setMock(Schema.Contact.SObjectType, contactsDomainMock);
+        Application.Selector.setMock(Schema.Contact.SObjectType, contactsSelectorMock);
+        Application.UnitOfWork.setMock(unitOfWorkMock);
+
+        // WHEN We copy the shipping country to the contacts
+        System.Test.startTest();
+        AccountsService.copyShippingCountryToContacts(accountIds);
+        System.Test.stopTest();
+
+        // THEN the contact shipping country should be retrieved from the account, set in the contacts and send to the database
+        ((IAccounts) mocks.verify(accountsDomainMock)).getShippingCountryById();
+        ((IAccounts) mocks.verify(accountsDomainMock)).getRecordIds();
+        ((IContactsSelector) mocks.verify(contactsSelectorMock)).selectByAccountId(accountIds);
+        ((IContacts) mocks.verify(contactsDomainMock)).setMailingCountryByAccountId(shippingCountryByAccountId);
+        ((fflib_ISObjectUnitOfWork) mocks.verify(unitOfWorkMock)).registerDirty(contactRecords);
+    }
+}
+```
+
 ## Implement low level business logic
 Now we have our high level business logic written
 on the `AccountsService` layer class, 
 we can write the business logic at a lower level of abstraction. 
 
-The `AccountsServiceImp` is using the `Application` class to get
+The `AccountsServiceImpl` is using the `Application` class to get
 instances of;
 - Accounts domain,
 - Contacts domain,
 - Contacts selector
 
-Let's open `Application` and configure their implementations:
-```apex
-public with sharing class Application
-{
-    public static fflib_Application.DomainFactory Domain =
-            new fflib_Application.DomainFactory(
-                    Application.Selector,
-                    new Map<SObjectType, Type>
-                    {
-                            Account.SObjectType => AccountsImp.Constructor.class,
-                            Contact.SObjectType => ContactsImp.Constructor.class
-                    });
-    
-    public static fflib_Application.SelectorFactory Selector =
-            new fflib_Application.SelectorFactory(
-                    new Map<SObjectType, Type>
-                    {
-                            Contact.SObjectType => ContactsSelectorImp.class
-                    });
-    
-    public static fflib_Application.UnitOfWorkFactory UnitOfWork =
-            new fflib_Application.UnitOfWorkFactory(
-                    new List<SObjectType>
-                    {
-                            Account.SObjectType,
-                            Contact.SObjectType
-                    });
-}
-```
+
+Let's and configure their implementations:
+
 Now we have a few more unresolved objects that we can fix.
 We start with the domain implementation for accounts.
 
 ### Create Accounts domain implementation
-Create a new class named `AccountsImp` based on the "Apex Class - Domain" template,
-and implement it from `Accounts`.
-
-<div>
-<img src="images/new-file-accountsimp.png" align="left" height="237" width="321" >
-</div>
+Create a new class named `Accounts`, extend it from the framework domain class `SObjects` and implement `IAccounts`.
 
 ```apex
-public with sharing class AccountsImp extends fflib_SObjectDomain implements Accounts
+public with sharing class Accounts 
+        extends SObjects
+        implements IAccounts
 {
-    public AccountsImp(List<Account> records)
+    public Accounts(List<Account> records)
     {
         super(records, Schema.Account.SObjectType);
     }
-    
-    public class Constructor implements fflib_SObjectDomain.IConstructable2
-    {
-        public fflib_SObjectDomain construct(List<SObject> sObjectList)
-        {
-            return new AccountsImp(sObjectList);
-        }
 
-        public fflib_SObjectDomain construct(List<SObject> sObjectList, SObjectType sObjectType)
+    public class Constructor implements fflib_IDomainConstructor
+    {
+        public fflib_IDomain construct(List<Object> objectList)
         {
-            return new AccountsImp(sObjectList);
+            return (fflib_IDomain) new Accounts((List<SObject>) objectList);
         }
     }
 }
 ```
 
-Add the missing methods which are defined by the interface.
+Add the missing method which are defined by the interface.
 
 > :sparkles: Use the Short-Key **CTRL + I**, then select 'Create interface method'
 
@@ -724,101 +688,41 @@ Add the missing methods which are defined by the interface.
     {
         return null;
     }
-
-    public Set<Id> getRecordIds()
-    {
-        return null;
-    }
 ```
 
 Now we can write the logic for the methods.
-As the logic is quite simple we skip writing another To paragraph.
-
-> :sparkles: Use Live-Template **nm** to create a new map for the returned result
-
-> :sparkles: Use Live-Template **iter** to create loop
+The logic is quite simple we skip writing another To paragraph.
+We also want to utilise the framework, and use the standard getter method `getStringFieldByIdField`.
 
 ```apex
-    public Map<Id, String> getShippingCountryById()
-    {
-        Map<Id, String> result = new Map<Id, String>();
-        for (Account record : (List<Account>) getRecords())
-        {
-            result.put(record.Id, record.ShippingCountry);
-        }
-        return result;
-    }
-
-    public Set<Id> getRecordIds()
-    {
-        Set<Id> result = new Set<Id>();
-        for (Account record : (List<Account>) getRecords())
-        {
-            result.add(record.Id);
-        }
-        return result;
-    }
+public Map<Id, String> getShippingCountryById()
+{
+    return getStringFieldByIdField(
+            Schema.Account.ShippingCountry,
+            Schema.Account.Id
+    );
+}
 ```
 
-**Refactor**
-
-Now we can clean up the code a bit more, 
-but removing some duplicated code `(List<Account>) getRecords()`
-
-```apex
-    public Map<Id, String> getShippingCountryById()
-    {
-        Map<Id, String> result = new Map<Id, String>();
-        for (Account record : getAccounts())
-        {
-            result.put(record.Id, record.ShippingCountry);
-        }
-        return result;
-    }
-
-    public Set<Id> getRecordIds()
-    {
-        Set<Id> result = new Set<Id>();
-        for (Account record : getAccounts())
-        {
-            result.add(record.Id);
-        }
-        return result;
-    }
-
-    public List<Account> getAccounts()
-    {
-        return (List<Account>) getRecords();
-    }
-```
 ### Create Contacts domain implementation
 The next failure when trying to deploy the source is the missing domain class for Contacts.
-Create a new class named `ContactsImp` based on the "Apex Class - Domain" template,
-and implement it from `Contacts`.
-
-<div>
-<img src="images/new-file-contactsimp.png" align="left" height="160" width="320" >
-</div>
-
+Create a new class named `Contacts`, extend it from the framework domain class `SObjects` and implement `IContacts`.
 
 ```apex
-public with sharing class ContactsImp extends fflib_SObjectDomain implements Contacts
+public with sharing class Contacts
+        extends SObjects
+        implements IContacts
 {
-    public ContactsImp(List<Contact> records)
+    public Contacts(List<Contact> records)
     {
         super(records, Schema.Contact.SObjectType);
     }
 
-    public class Constructor implements fflib_SObjectDomain.IConstructable2
+    public class Constructor implements fflib_IDomainConstructor
     {
-        public fflib_SObjectDomain construct(List<SObject> sObjectList)
+        public fflib_IDomain construct(List<Object> objectList)
         {
-            return new ContactsImp(sObjectList);
-        }
-
-        public fflib_SObjectDomain construct(List<SObject> sObjectList, SObjectType sObjectType)
-        {
-            return new ContactsImp(sObjectList);
+            return (fflib_IDomain) new Contacts((List<SObject>) objectList);
         }
     }
 }
@@ -829,35 +733,35 @@ Add the missing methods which are defined by the interface.
 > :sparkles: Use the Short-Key **CTRL + I**, then select 'Create interface method'
 
 ```apex
-    public void setMailingCountryByAccountId(Map<Id, String> shippingCountryById)
-    {
-    }
+public IContacts setMailingCountryByAccountId(Map<Id, String> shippingCountryById)
+{
+}
 ```
 
 Now we can write the logic for the methods.
-As the logic is quite simple we skip writing another To paragraph.
+The logic is quite simple we skip writing another To paragraph.
 
 > :sparkles: Use Live-Template **iter** to create loop
 
-> :sparkles: Use Live-Template **if** to create loop
+> :sparkles: Use Live-Template **if** to create single condition statement
 
 ```apex
-    public void setMailingCountryByAccountId(Map<Id, String> shippingCountryById)
+public IContacts setMailingCountryByAccountId(Map<Id, String> shippingCountryById)
+{
+    for (Contact record : (List<Contact>) getRecords())
     {
-        for (Contact record : (List<Contact>) getRecords())
+        if (shippingCountryById.containsKey(record.AccountId))
         {
-            if (shippingCountryById.containsKey(record.AccountId))
-            {
-                record.MailingCountry = shippingCountryById.get(record.AccountId);                
-            }
+            record.MailingCountry = shippingCountryById.get(record.AccountId);                
         }
     }
+}
 ```
 
 ### Create Contacts selector implementation
 The final failing issue is the missing implementation for Contacts Selector.
-Create a new class named `ContactsSelectorImp` based on the "Apex Class - Selector" template,
-and implement it from `ContactsSelector`. 
+Create a new class named `ContactsSelector` based on the "Apex Class - Selector" template,
+and implement it from `IContactsSelector`. 
 
 <div>
 <img src="images/new-file-contactsselectorImp.png" align="left" height="200" width="320" >
@@ -897,7 +801,7 @@ Let's create a new Trigger for the Accounts object.
 
 ```apex
 trigger AccountTrigger on Account 
-		(before insert, before update, before delete, after insert, after update, after delete, after undelete)
+        (before insert, before update, before delete, after insert, after update, after delete, after undelete)
 {
 }
 ```
@@ -907,9 +811,9 @@ The trigger handler is part of the implementation `fflib_SObjectDomain`.
 it should __not__ be considered part of a Domain.
 ```apex
 trigger AccountTrigger on Account 
-		(before insert, before update, before delete, after insert, after update, after delete, after undelete)
+        (before insert, before update, before delete, after insert, after update, after delete, after undelete)
 {
-	fflib_SObjectDomain.triggerHandler(AccountTriggerHandlerImp.class);
+    fflib_SObjectDomain.triggerHandler(AccountTriggerHandler.class);
 }
 ```
 
@@ -919,13 +823,13 @@ The trigger handler is part of the class `fflib_SObjectDomain`,
 therefore we extend our new class from there.
 
 ```apex
-public interface AccountTriggerHandler extends fflib_ISObjectDomain { }
+public interface IAccountTriggerHandler extends fflib_ISObjectTriggerHandler { }
 ```
 
 ```apex
-public class AccountTriggerHandlerImp
-        extends fflib_SObjectDomain
-        implements AccountTriggerHandler
+public class AccountTriggerHandler
+        extends fflib_SObjectTriggerHandler
+        implements IAccountTriggerHandler
 {
     public AccountTriggerHandlerImp(List<Account> records)
     {
@@ -995,16 +899,11 @@ then we execute the business logic for those records.
 ```apex
 private void onChangedShippingCountryCopyCountryToContactMailingCountry()
 {
-    List<SObject> changedRecords = getChangedRecords(
-            new Set<Schema.SObjectField>
-            {
-                    Account.ShippingCountry
-            }
-    );
+    List<SObject> changedRecords = getChangedRecords(Schema.Account.ShippingCountry);
     
     if (changedRecords.isEmpty()) return;
     
-    ((AccountsService) Application.Service.newInstance(Service.class))
+    ((IAccountsService) Application.Service.newInstance(IAccountsService.class))
         .copyShippingCountryToContacts(changedRecords);
 }
 ```
@@ -1019,12 +918,12 @@ Therefore, it's best to extract this into its own lazy loading class attribute.
 > :sparkles: Use the Short-Key **ALT + CMD + V**, to extract the call to application.
 
 ```apex
-public class AccountTriggerHandlerImp
-        extends fflib_SObjectDomain
-        implements AccountTriggerHandler
+public class AccountTriggerHandler
+        extends fflib_SObjectTriggerHandler
+        implements IAccountTriggerHandler
 {
-    private AccountsService Service =
-            ((AccountsService) Application.Service.newInstance(AccountsService.class));
+    private IAccountsService Service =
+            ((AIccountsService) Application.Service.newInstance(IAccountsService.class));
     ...
 
     private void onChangedShippingCountryCopyCountryToContactMailingCountry()
@@ -1037,22 +936,6 @@ public class AccountTriggerHandlerImp
 ```
 Now we need to resolve the missing reference and clean it up by extracting 
 a constant for the AccountsService.
-
-Next we create a `Service` variable in the `Application` class.
-
-> :sparkles: Use the Short-Key **ALT + ENTER**, to create the variable.
-
-> :sparkles: Use Live-Template **newserf**, to create a new service factory.
-
-```apex
-    public static fflib_Application.ServiceFactory Service =
-            new fflib_Application.ServiceFactory(
-                    new Map<Type, Type>
-                    {
-                            AccountsService.class => AccountsServiceImp.class
-                    }
-            );
-```
 
 ### Execute the feature test and resolve the issues
 Keep on executing the feature test and resolve the issues.
@@ -1073,52 +956,35 @@ We need to go over all the code that we created and review for;
 - review execution time and find slow points to improve, optimize SOQL queries etc.
 
 
-### Refactor - AccountsImp.accountsService
+### Refactor - Accounts.accountsService
 ```apex
-    private AccountsService accountsService =
-            ((AccountsService) Application.Service.newInstance(AccountsService.class));
+    private IAccountsService Service =
+            ((IAccountsService) Application.Service.newInstance(IAccountsService.class));
 ```
-When we review the above code snippet, we see an issues being reported
-<div>
-<img src="images/issue-accountsimp.accountsservice.png" align="left" height="116" width="1187" >
-</div>
-
-
-> :sparkles: Use the Short-Key **F2**, to iterate over all issues reported in the file.
-
-Let's change the variable name into `AccountsService`, 
-as this variable represents more like an Object than an actual class variable.
-
-> :sparkles: Use the Short-Key **SHIFT + F6**, to refactor the name and all is usages.
-
-We also want to change this into a lazy loading object, 
+When we review the above code snippet, we want to change this into a lazy loading object, 
 as we do not always require to access the service.
 
 > :sparkles: Use Live-Template **prw**, to write `{get; set;}`
 
 > :sparkles: Use Live-Template **lazy**,
 >
-> :sparkles: Use Live-Template **lazyprw**, to combin lazy design pattern with getter and setter.
+> :sparkles: Use Live-Template **lazyprw**, to combine lazy design pattern with getter and setter.
 
 ```apex
-    private AccountsService Service
+    private IAccountsService Service
     {
         get
         {
             if (Service == null)
             {
                 Service = 
-                        ((AccountsService) Application.Service.newInstance(AccountsService.class));
+                        ((IAccountsService) Application.Service.newInstance(IAccountsService.class));
             }
             return Service;
         }
         private set;
     }
 ```
-
-### Refactor - AccountsServiceImp.contactsSelector
-Do a similar thing for this method as the `AccountsImp.accountsService`
-
 
 # Concluding
 
@@ -1138,7 +1004,3 @@ Do a similar thing for this method as the `AccountsImp.accountsService`
    Low level logic should is typically located on the Domain and Selector but can also be another service method.
    Write another TO paragraph is the logic is complex, then write a unit-test and the source code. 
    Similar to the process of high level logic.
-   
-
-# Resources
-Review the folder `IntellJ templates` for Live and File templates 
