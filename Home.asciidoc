@@ -56,7 +56,7 @@ Inbound Email Handler +
 | link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Constants[Constants] +
 Factories +
 UnitOfWork +
-Logger
+link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Logger[Logger]
 
 |====
 
