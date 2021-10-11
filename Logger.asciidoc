@@ -77,7 +77,7 @@ an automatic database rollback.
 
 To enable the Platform Events just add another appender to the logger:
 ```apex
-fflib_ILogAppender logAppender = new MyCustomLogAppender()
+fflib_ILogAppender logAppender = new MyCustomLogAppender();
 fflib_ILogger logger = new fflib_Logger().addAppender(logAppender);
 ```
 
