@@ -244,3 +244,7 @@ exceptions that occur cannot be reported in the "realtime" execution context.
 Each work item needs to take care of handling and reporting their errors.
 
 TIP: You can use the `fflib_Logger` functionality for error reporting.
+
+== Work Items
+A single work item is a class extended from `fflib_DoWork`,
+containing at least one method named `void doWork()`
