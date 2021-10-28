@@ -20,55 +20,17 @@ Use the plural name of your Custom Object for the name of your trigger.
  Some good examples are
  Races.Trigger and Teams.Trigger
 
-=== Example
-
-*Application*
-
-[source, java]
-----
-public class Application
-{
-   ...
-   public static final fflib_Application.TriggerHandlerFactory TriggerHandler =
-       new fflib_Application.TriggerHandlerFactory(
-            new Map<SObject, Type>
-            {
-                  Account.SObjectType => AccountsTriggerHandler.class,
-                  ...
-            });
-}
-----
-
-*Trigger class*
-
-[source, java]
-----
-trigger Accounts on Account
-        (after delete, after insert, after update, before delete, before insert, before update)
-{
-    Application.TriggerHandler.handle(AccountsTriggerHandler.class);
-}
-----
-
-*Alternatively*
-
-[source, java]
-----
-trigger Accounts on Account
-        (after delete, after insert, after update, before delete, before insert, before update)
-{
-    fflib_SObjectDomain.triggerHandler(AccountsTriggerHandler.class);
-}
-----
-
 == Trigger Handler
-The trigger handler is responsible for invoking the correct trigger actions for the occurred TriggerOperation
+The trigger handler is responsible for invoking the correct trigger actions for the occurred TriggerOperation.
+It read the configured Trigger Actions from the Custom Metadata Object fflib_TriggerAction__mdt,
+and is using the UnitOfWork to execute each Trigger Action (as implementation of fflib_IDoWork).
 
 == Trigger Action
 A trigger action executes the required business logic that needs to happen after a specific TriggerOperation has occurred.
 
+
 === Naming conventions
-Use the plural name of your Custom Object for the name of your trigger handler appended with 'TriggerAction'.
+Use the plural name of your Custom Object for the name of your trigger action appended with 'TriggerAction'.
 
 === Event Methods
 The methods names are typically constructed from the following three elements;
@@ -106,60 +68,41 @@ Either invokes a business logic method on the domain, if the scope is limited to
 
 
 
-=== Example
+=== Execution Context
+
+=== Trigger Action Example
+In this example you see a trigger action executed in real-time:
 
 [source, java]
 ----
-public class AccountsTriggerAction extends fflib_SObjectTriggerAction
+public with sharing class TA_Account_RecalculateRating
+        extends fflib_TriggerAction
 {
     public override void onBeforeInsert()
     {
-        calculateRating();
+        recalculateRating();
     }
 
     public override void onBeforeUpdate()
     {
-        onChangedEmployeeNumberDoRecalculateRating();
-        onChangedEmployeeNumberForPartnerAccountsDoRecalculateDiscount();
+        onChangedNumberOfEmployeesRecalculateRating();
     }
 
-    private void calculateRating();
+    private void onChangedNumberOfEmployeesRecalculateRating()
     {
-        Accounts.newInstance(ctx.getRecord())
-            .recalculateRating(Records);
-    }
+        List<SObject> changedRecords =
+                triggerContext.getChangedRecords(Schema.Account.NumberOfEmployees);
 
-    private void onChangedEmployeeNumberDoRecalculateRating()
-    {
-        // First validate the event "onChangedEmployeeNumbers"
-        List<Account> changedRecords = ctx.getChangedRecords(Schema.Account.NumberOfEmployees);
-
-        // Check if there is anything left todo, otherwise stop the execution here;
         if (changedRecords.isEmpty()) return;
 
-        // Secondly call the business logic "RecalculateRating"
         Accounts.newInstance(changedRecords)
-            .recalculateRating();
+                .recalculateRating();
     }
 
-    private void onChangedEmployeeNumberForPartnerAccountsRecalculateDiscount()
+    private void recalculateRating()
     {
-        // First validate the event "onChangedEmployeeNumbers"
-        List<Account> changedRecords = ctx.getChangedRecords(Schema.Account.NumberOfEmployees);
-
-        // Check if there is anything left todo, otherwise stop the execution here;
-        if (changedRecords.isEmpty()) return;
-
-        // Secondly validate the condition "ForPartnerAccounts"
-        Accounts partnerAccounts =
-                Accounts.newInstance(changedRecords)
-                        .selectByRecordType(Account.RecordtType.Partner);
-
-        // Check if are any partner accounts left, otherwise stop the execution here;
-        if (partnerAccounts.isEmpty()) return;
-
-        // Thirdly call the business logic "RecalculateDiscount"
-        AccountsService.recalculateDiscount(partnerAccounts);
+        Accounts.newInstance(triggerContext.getRecords())
+                .recalculateRating();
     }
 }
 ----
