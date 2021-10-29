@@ -2,7 +2,7 @@
 :toc-title: Contents
 :toclevels: 1
 
-# Welcome to the fflib-apex-extensions wiki!
+# Welcome to the  fflib-apex-extensions wiki!
 
 Extensions for the fflib-apex-common Library.
 Introducing many advanced features on top of the Apex Enterprise Patterns
@@ -92,6 +92,84 @@ The queries should also be able to roll-over. Like when the requested record is 
     - link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/User-Story-to-Code[How to translate a user-story into code]
 
 ## How to structure your project
+### Folder structure:
+
+[subs="verbatim,quotes"]
+----
+sfdx-source
+ |
+ +-- force-app _or_ {NameSpacePrefix}
+     |
+     +-- main
+     |   |
+     |   +-- default
+     |   |   |
+     |   |   +-- classes
+     |   |       |  _Application.cls_
+     |   |       |
+     |   |       +-- constants
+     |   |       |      _AccountLabels.cls_
+     |   |       |      _AccountNames.cls_
+     |   |       |
+     |   |       +-- controllers
+     |   |       |      _AccountListViewController.cls_
+     |   |       |
+     |   |       +-- domains
+     |   |       |   |  _Accounts.cls_
+     |   |       |   |
+     |   |       |   +-- interfaces
+     |   |       |          _IAccounts.cls_
+     |   |       |
+     |   |       +-- factories
+     |   |       |      _AccountFactory.cls_
+     |   |       |
+     |   |       +-- selectors
+     |   |       |   |  _AccountsSelector.cls_
+     |   |       |   |
+     |   |       |   +-- interfaces
+     |   |       |          _IAccountsSelector.cls_
+     |   |       |
+     |   |       +-- services
+     |   |       |   |  _AccountsServices.cls_
+     |   |       |   |  _AccountsServicesImp.cls_
+     |   |       |   |
+     |   |       |   +-- interfaces
+     |   |       |          _IAccountsServices.cls_
+     |   |       |
+     |   |       +-- triggerHandlers
+     |   |              _AccountTriggerHandler.cls_
+     |   |
+     |   +-- test
+     |       |
+     |       +-- apex
+     |           +-- classes
+     |               |
+     |               +-- domains
+     |               |     _AccountsTest.cls_
+     |               |
+     |               +-- service
+     |               |     _AccountsServiceTest.cls_
+     |               |
+     |               +-- triggerHandlers
+     |               |     _AccountTriggerHandlerTest.cls_
+     |
+     +-- Feature SFX
+         |
+         +-- main
+         |   |
+         |   +-- classes
+         |       |
+         |       +-- domains
+         |       |
+         |        ...
+         |
+         +-- test
+             |
+              ...
+----
+
+
+## Migrating from apex-common
 link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/how-to-adapt[What you need to know when coming from fflib-apex-common]
 
 
