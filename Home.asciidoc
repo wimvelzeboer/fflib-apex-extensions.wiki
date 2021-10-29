@@ -136,8 +136,14 @@ sfdx-source
      |   |       |   +-- interfaces
      |   |       |          _IAccountsServices.cls_
      |   |       |
-     |   |       +-- triggerHandlers
-     |   |              _AccountTriggerHandler.cls_
+     |   |       +-- triggerActions
+     |   |           |
+     |   |           +-- Account
+     |   |           |      _TA_Account_CopyCountryToContacts.cls_
+     |   |           |      _TA_Account_RecalculateRating.cls_
+     |   |           +-- Contact
+     |   |           |
+     |   |            ...
      |   |
      |   +-- test
      |       |
