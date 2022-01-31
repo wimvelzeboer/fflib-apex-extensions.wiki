@@ -128,9 +128,10 @@ with the Apex Enterprise Patterns.
 The described user story is very simple, 
 in fact it is so simple that you can resolve it without writing code.
 But for the sake of this training we will use code.
-GIVEN an account with contact records
-WHEN the ShippingCountry is changing on the account record
-THEN the country should be copied to the MailingCountry field on all the child contacts of that account
+
+- GIVEN an account with contact records
+- WHEN the ShippingCountry is changing on the account record 
+- THEN the country should be copied to the MailingCountry field on all the child contacts of that account
 
 ## The User story 
 
@@ -188,7 +189,7 @@ insert contacts;
 //  WHEN the ShippingCountry is changing on the account record
 System.Test.startTest();
 account.ShippingCountry = 'Holland';
-update account;        
+update account;
 System.Test.stopTest();
 ```
 Always embed the test execution inside a startTest and stopTest
