@@ -658,11 +658,11 @@ Now we have a few more unresolved objects that we can fix.
 We start with the domain implementation for accounts.
 
 ### Create Accounts domain implementation
-Create a new class named `Accounts`, extend it from the framework domain class `SObjects` and implement `IAccounts`.
+Create a new class named `Accounts`, extend it from the framework domain class `fflib_SObjects2` and implement `IAccounts`.
 
 ```apex
 public with sharing class Accounts 
-        extends SObjects
+        extends fflib_SObjects2
         implements IAccounts
 {
     public Accounts(List<Account> records)
@@ -707,11 +707,11 @@ public Map<Id, String> getShippingCountryById()
 
 ### Create Contacts domain implementation
 The next failure when trying to deploy the source is the missing domain class for Contacts.
-Create a new class named `Contacts`, extend it from the framework domain class `SObjects` and implement `IContacts`.
+Create a new class named `Contacts`, extend it from the framework domain class `fflib_SObjects2` and implement `IContacts`.
 
 ```apex
 public with sharing class Contacts
-        extends SObjects
+        extends fflib_SObjects2
         implements IContacts
 {
     public Contacts(List<Contact> records)
