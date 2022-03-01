@@ -1,3 +1,7 @@
+:toc:
+:toc-title: Contents
+:toclevels: 3
+
 The purpose of the selector is to retrieve data from a source and return it. The source can in theory be anything, but is currently limited to SObjectTypes.
 Its planned to change this structure so that it can be things like:
 
@@ -6,14 +10,14 @@ Its planned to change this structure so that it can be things like:
 - Runtime memory
 
 
-=== Basic Selector rules
+== Basic Selector rules
 . selector methods always accept arguments in bulk. The arguments are typically primitive variables in lists or sets.
 . The return type is either a list of the (S)Objects containing all fields defined returned by the method `getSObjectFieldList()`, or a subclass (data-transfer-object)
 . Avoid lazy loading Selector classes. +
 Fluent configurations (e.g. `ignoreCRUD()` ) might be active and will be applied to all selector method calls. Use the static `newInstance` method on the selector to create a new instance every time a selector method is called, unless you are certain that the scope is well defined and configurations can be re-used across your logic.
 
 
-=== Selector template
+== Selector template
 
 
 *Interface*
@@ -81,7 +85,7 @@ public inherited sharing AccountsSelector
 }
 ----
 
-=== usage
+== usage
 A new instance of the selector is created via the static `newInstance()` method on the selector class.
 [source, java]
 ----
@@ -115,7 +119,7 @@ With this static property you can call the selector via:
 ----
 List<Accounts> records = Accounts.Selector.selectById(accountIds);
 ----
-=== Naming conventions
+== Naming conventions
 
 For the name of the selector class use the plural version of your Objects name, appended with 'Selector'. +
 e.g `AccountsSelector`
@@ -152,7 +156,7 @@ Use a plural version of the field name.
 
 |===
 
-=== Ordering
+== Ordering
 All queries created by the query factory are sorted by the name field of the object or CreatedDate if there is none.
 
 When a specific selector method requires additional ordering we can use the `addOrdering` method to add it,
@@ -186,7 +190,7 @@ public override String getOrderBy()
 
 
 
-=== Sharing
+== Sharing
 The default class sharing level is set to `inherited`, but in some cases we want to enforce with or without sharing. The follow example will have two subclasses setting the right sharing level.
 [source, java]
 ----
@@ -273,7 +277,7 @@ List<Account> records =
 ----
 
 
-=== Query performance
+== Query performance
 The execution time of SOQL statements can very a lot. A reason for long execution time can be that queries are not indexed.
 Queries that retrieved data from multiple tables are always non-indexed and therefore very slow.
 It is usually faster to execute two indexed queries than one non-indexed, especially when those tables contain large amount of records.
@@ -301,7 +305,7 @@ Map<Id, Location__c> locationByRaceId = locations.getRecordsByRaceId()
 ----
 Anothing thing that requires noticing is that we only use the standard `selectSObjectById` method from the selector classes. No additional custom methods are required here. So, we might need to write a bit more code when calling the selector, but the selector class itself needs much less methods.
 
-=== Writing Tests
+== Writing Tests
 
 We do not write Unit tests for selector classes, but we do test them via integration testing.
 Those tests should test an entire feature from front to end. It should have a DML transactions writing to the database and many assertions to make sure the feature works as expected.
