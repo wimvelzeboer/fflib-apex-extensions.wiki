@@ -1,0 +1,87 @@
+= SObject Factory
+Wilhelmus Velzeboer <wimvelzeboer@protonmail.com>
+:toc:
+:icons: font
+:toclevels: 3
+
+The `fflib_SObjectFactory` is a dynamic template for creating records of any SObjectType
+
+
+## Basic methods
+
+
+### Creating Existing Records
+In many cases we only need to update fields on records, and do not require the existing data.
+Therefore, we can create a record in memory with just only its record id.
+We can pass that record into a domain to set values.
+
+[source, java]
+----
+IContacts contacts = Contacts.newInstance(contactIds);
+Set<Id> accountIds = contacts.getAccountIds();
+IAccounts accounts =
+    Accounts.newInstance(
+        AccountsFactory.generateById(accountIds)
+    );
+----
+
+The static factory class routing to the correct implementation
+[source, java]
+----
+public with sharing class AccountsFactory
+{
+    public static List<Account> generateAccountsById(Set<Id> accountIds)
+    {
+        return factory().generateAccountsById(accountIds);
+    }
+
+    private static IAccountsFactory factory()
+    {
+        return (IAccountsFactory) Application.Factory.newInstance(IAccountsFactory.class);
+    }
+}
+----
+The Factory interface class:
+[source, java]
+----
+public interface IAccountsFactory extends fflib_ISObjectFactory
+{
+    List<Account> generateAccountsById(Set<Id> accountIds);
+}
+----
+The Factory implementation:
+[source, java]
+----
+public inherited sharing class AccountsFactoryImpl
+        extends fflib_SObjectFactory
+        implements IAccountsFactory
+{
+	public List<Account> generateAccountsById(Set<Id> accountIds)
+	{
+		return (List<Account>) generateSObjectById(accountIds);
+	}
+
+	public Schema.SObjectType getSObjectType()
+	{
+		return Schema.Account.SObjectType;
+	}
+}
+----
+The Application class
+
+[source, java]
+----
+public with sharing class Application
+{
+    ...
+
+    public static final fflib_IServiceFactory Factory =
+        new fflib_ClassicServiceFactory(
+                new Map<Type, Type>
+                {
+                        IAccountsFactory.class => AccountsFactoryImpl.class
+                }
+        );
+    ...
+}
+----

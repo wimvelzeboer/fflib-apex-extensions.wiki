@@ -28,13 +28,13 @@ Introducing many advanced features on top of the Apex Enterprise Patterns
        |           |   Domain   |<--------------+-------------->|   Selector   |       |
        |           +------------+                               +--------------+       |
        V                                                                               V
-+---------------+                                                                +------------+
-| Factory Class |                                                                | UnitOfWork |
-+---------------+                                                                +------------+
++---------------+                                                          +--------------------+
+| Factory Class |                                                          | SObject UnitOfWork |
++---------------+                                                          +--------------------+
 
-                                  +-----------+    +-----------+
-                                  | Constants |    |   Logger  |
-                                  +-----------+    +-----------+
+              +-----------+    +-----------+    +------------+    +-----------+
+              | Constants |    |   Logger  |    | UnitOfWork |    | Factories |
+              +-----------+    +-----------+    +------------+    +-----------+
 ----
 
 [options="header"]
@@ -54,10 +54,10 @@ link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/WebService[WebSe
 Inbound Email Handler +
 
 | link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Constants[Constants] +
-Factories +
-UnitOfWork +
+https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/SObject-Factory[Factories] +
+_UnitOfWork:_ +
     - link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/UnitOfWork[Generic UnitOfWork] +
-    - SObject UnitOfWork +
+    - link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/SObject-UnitOfWork[SObject UnitOfWork] +
 link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Logger[Logger]
 
 |====
