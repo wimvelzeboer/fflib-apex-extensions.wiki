@@ -38,13 +38,22 @@ public interface IAccountsSelector extends fflib_ISObjectSelector
 *Implementation*
 [source, java]
 ----
-public inherited sharing AccountsSelector
+public without sharing AccountsSelector
         extends fflib_SObjectSelector
         implements IAccountsSelector
 {
     public static IAccountsSelector newInstance()
     {
-        return (IAccountsSelector) Application.Selector.newInstance(Schema.Account.SObjectType);
+        return (IAccountsSelector)
+                ((fflib_SObjectSelector) Application.Selector.newInstance(Schema.Account.SObjectType))
+                .setDataAccess(fflib_SObjectSelector.DataAccess.USER_MODE);
+    }
+
+    public static IAccountsSelector newElevatedInstance()
+    {
+        return (IAccountsSelector)
+                ((fflib_SObjectSelector) Application.Selector.newInstance(Schema.Account.SObjectType))
+                        .setDataAccess(fflib_SObjectSelector.DataAccess.SYSTEM_MODE);
     }
 
     public List<Schema.SObjectField> getSObjectFieldList()
@@ -59,7 +68,7 @@ public inherited sharing AccountsSelector
 
     public List<Account> selectById(Set<Id> idSet)
     {
-        (List<Account>) selectSObjectById(idSet);
+        (List<Account>) newQueryFactory().setCondition('id in :idSet').toSOQL(););
     }
 
     public List<Account> selectByShippingCountry(Set<String> countryNames)
@@ -189,71 +198,14 @@ public override String getOrderBy()
 ----
 
 
-
-== Sharing
-The default class sharing level is set to `inherited`, but in some cases we want to enforce with or without sharing. The follow example will have two subclasses setting the right sharing level.
-[source, java]
-----
-public inherited sharing AccountsSelector
-        extends fflib_SObjectSelector
-        implements IAccountsSelector
-{
-    ...
-    public static IAccountsSelector newWithSharingInstance()
-    {
-        return (IAccountsSelector)
-                Application.WithSharingSelector.newInstance(Schema.Account.SObjectType);
-    }
-
-    public static IAccountsSelector newWithoutSharingInstance()
-    {
-        return (IAccountsSelector)
-                Application.WithoutSharingSelector.newInstance(Schema.Account.SObjectType);
-    }
-
-    public with sharing class WithSharing extends AccountsSelector { }
-    public without sharing class WithoutSharing extends AccountsSelector
-    {
-        public WithoutSharing()
-        {
-            super(true, false, false, true);
-        }
-    }
-}
-----
-
-[source, java]
-----
-public class Application 
-{
-    ...
-    public static final fflib_Application.SelectorFactory WithSharingSelector =
-        new fflib_Application.SelectorFactory(
-            new Map<SObjectType, Type>
-            {
-                    Account.SObjectType => AccountsSelector.WithSharing.class,
-                    ...
-            });
-
-    public static final fflib_Application.SelectorFactory WithoutSharingSelector =
-        new fflib_Application.SelectorFactory(
-            new Map<SObjectType, Type>
-            {
-                    Account.SObjectType => AccountsSelector.WithoutSharing.class,
-                    ...
-            });
-    ...
-}
-----
-
 ==== Usage
 
 [source, java]
 ----
-List<Account> records = AccountsSelector.newWithSharingInstance().selectById(accountIds);
+List<Account> records = AccountsSelector.newElevatedInstance().selectById(accountIds);
 
 // or with static properties on the domain:
-List<Account> records = Accounts.WithSharingSelector.selectById(accountIds);
+List<Account> records = Accounts.ElevatedSelector.selectById(accountIds);
 ----
 
 === Fluent constructors
@@ -269,9 +221,7 @@ List<Account> records =
                 .setOrdering(largeAccountsFirst)
                 .setLimit(100)
                 .setOffset(10)
-                .enforceFLS()
                 .includeFieldSetFields()
-                .ignoreCRUD()
                 .unsortedSelectFields()
                 .selectById(idSet);
 ----
@@ -370,19 +320,21 @@ public virtual inherited sharing class ContactsSelector
 
     public static IContactsSelector newInstance()
     {
-        return (IContactsSelector) Application.WithSharingSelector.newInstance(Schema.Contact.SObjectType);
+        return (IContactsSelector)
+                ((fflib_SObjectSelector) Application.Selector.newInstance(Schema.Contact.SObjectType))
+                        .setDataAccess(fflib_SObjectSelector.DataAccess.USER_MODE);
     }
 
-    public static IContactsSelector newWithoutSharingInstance()
+    /**
+     * Runs the query in System Mode, disabling FLS, CRUD & sharing rules
+     *
+     * @return New instance of the selector
+     */
+    public static IContactsSelector newElevatedInstance()
     {
-        return (IContactsSelector) Application.WithoutSharingSelector.newInstance(
-                Schema.Contact.SObjectType
-        );
-    }
-
-    public static IContactsSelector newInheritedSharingInstance()
-    {
-        return (IContactsSelector) Application.Selector.newInstance(Schema.Contact.SObjectType);
+        return (IContactsSelector)
+                ((fflib_SObjectSelector) Application.Selector.newInstance(Schema.Contact.SObjectType))
+                        .setDataAccess(fflib_SObjectSelector.DataAccess.SYSTEM_MODE);
     }
 
     public ContactsSelector()
@@ -438,9 +390,8 @@ public virtual inherited sharing class ContactsSelector
 
     public virtual List<Contact> selectById(Set<Id> idSet)
     {
-        return (List<Contact>) selectSObjectsById(idSet);
+        return (List<Contact>) newQueryFactory().setCondition('id in :idSet').toSOQL();
     }
-
 
     /**
      * Query Contact records with the given Account Ids
