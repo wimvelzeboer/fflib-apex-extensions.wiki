@@ -62,6 +62,49 @@ link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/Logger[Logger]
 
 |====
 
+[options="header"]
+|====
+
+| Concern | Core design principles
+
+| Service
+a|
+* Only contains complex business logic
+* Handles business logic that goes cross domain, +
+e.g. Accounts and Contacts
+
+| Domain
+a|
+* Is a wrapper around a list of records/object
+* Contains simple business logic, which concerns only *ONE domain*, +
+e.g. Accounts
+* Is not aware of any other domain/service other than itself, so it does not have references to other classes.
+
+| Selectors
+a|
+* Contains all SOQL queries for a certain SObjectType
+* Avoid referencing other SObjectTypes like in sub-queries or related fields
+* Avoid querying non-deterministic formula fields
+
+| Controller
+a|
+* Validates authentication to business processes
+* Validates the provided input
+* Calls business logic
+** Use Services for complex logic
+** Selectors and/or domains for simple logic
+** Keep logic to a minimum
+* Optionally: Translate/scrutinize and return data
+
+| Scheduled Apex
+a|
+* Define Cron schedule
+* Provides methods to:
+** execute
+** cancel job
+* Calls business logic from Service class
+|====
+
 
 ## fflib-apex-extensions features
 - link:https://github.com/wimvelzeboer/fflib-apex-extensions/wiki/application-factories[Application Factories] based on interface structure
