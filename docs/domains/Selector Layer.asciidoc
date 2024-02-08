@@ -313,7 +313,7 @@ public interface IContactsSelector extends fflib_ISObjectSelector
 
 [source, java]
 ----
-public virtual inherited sharing class ContactsSelector
+public virtual without sharing class ContactsSelector
         extends fflib_SObjectSelector
         implements IContactsSelector
 {
@@ -340,11 +340,6 @@ public virtual inherited sharing class ContactsSelector
     public ContactsSelector()
     {
         super();
-    }
-
-    public ContactsSelector(Boolean includeFieldSetFields, Boolean enforceCRUD, Boolean enforceFLS)
-    {
-        super(includeFieldSetFields, enforceCRUD, enforceFLS);
     }
 
     /**
@@ -555,107 +550,5 @@ public virtual inherited sharing class ContactsSelector
 
         return ContactsFactory.generatePartnerContacts(result);
     }
-
-    /**
-     * Sub class construct to instantiate a selector with CRUD and FLS sharing enforced
-     *
-     * The methods in this class only override all the selector methods and invoke its super,
-     * so that the logic is execute in the "with sharing" context.
-     */
-    public with sharing class WithSharing extends ContactsSelector
-    {
-        // Constructor that will enforce CRUD and FLS
-        public WithSharing()
-        {
-            super(
-                    true, // Include field set felds
-                    true, // enforce CRUD
-                    true // enforce FLS
-            );
-        }
-
-        public override List<Contact> selectById(Set<Id> idSet)
-        {
-            return super.selectById(idSet);
-        }
-
-        public override List<Contact> selectByAccountId(Set<Id> accountIds)
-        {
-            return super.selectByAccountId(accountIds);
-        }
-
-        public override List<Contact> selectByLeadSource(Set<String> leadSources)
-        {
-            return super.selectByLeadSource(leadSources);
-        }
-
-        public override List<Contact> selectByIdWithAccount(Set<Id> idSet)
-        {
-            return super.selectByIdWithAccount(idSet);
-        }
-
-        public override List<Contact> selectByIdWithCases(Set<Id> idSet)
-        {
-            return super.selectByIdWithCases(idSet);
-        }
-
-        public override List<PartnerContact> selectPartnersById(Set<Id> idSet)
-        {
-            return super.selectPartnersById(idSet);
-        }
-    }
-
-    /**
-     * Sub class construct to instantiate a selector that is run without any sharing rules
-     *
-     * The methods in this class only override all the selector methods and invoke its super,
-     * so that the logic is execute in the "without sharing" context.
-     */
-    public without sharing class WithoutSharing extends ContactsSelector
-    {
-        public WithoutSharing()
-        {
-            super(
-                    true, // Include field set felds
-                    false, // enforce CRUD
-                    false // enforce FLS
-            );
-        }
-
-        public override List<Contact> selectById(Set<Id> idSet)
-        {
-            return super.selectById(idSet);
-        }
-
-        public override List<Contact> selectByLeadSource(Set<String> leadSources)
-        {
-            return super.selectByLeadSource(leadSources);
-        }
-
-        public override List<Contact> selectByIdWithAccount(Set<Id> idSet)
-        {
-            return super.selectByIdWithAccount(idSet);
-        }
-
-        public override List<Contact> selectByIdWithCases(Set<Id> idSet)
-        {
-            return super.selectByIdWithCases(idSet);
-        }
-
-        public override List<PartnerContact> selectPartnersById(Set<Id> idSet)
-        {
-            return super.selectPartnersById(idSet);
-        }
-
-        public override List<Contact> selectByAccountId(Set<Id> accountIds)
-        {
-            return super.selectByAccountId(accountIds);
-        }
-    }
 }
-----
-
-[source, java]
-----
-
 ----
