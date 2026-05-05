@@ -67,9 +67,6 @@ followed by a guard clause to halt further execution when there are no records i
 Either invokes a business logic method on the domain, if the scope is limited to the contents of a domain. Otherwise it invokes a service layer method, passing the domain as argument.
 
 
-
-=== Execution Context
-
 === Trigger Action Example
 In this example you see a trigger action executed in real-time:
 
@@ -104,5 +101,246 @@ public with sharing class TA_Account_RecalculateRating
         Accounts.newInstance(triggerContext.getRecords())
                 .recalculateRating();
     }
+}
+----
+
+== Execution Context
+The `fflib_TriggerContext` class provides the necessary context in which the trigger actions runs.
+
+It provides access to the records handled by the trigger,
+but also to other records the action might be interested in.
+
+
+=== Get Records
+Provides access to the records in the Trigger. Like `Trigger.New`
+
+*Syntax* +
+`List<SObject> getRecords()`
+
+*Example*
+[source, java]
+----
+public void myMethod()
+{
+   List<SObject> records = this.triggerContext.getRecords();
+}
+----
+
+=== Existing Records
+Provides access to the old records in the Trigger. Like `Trigger.Old`
+
+*Syntax* +
+`List<SObject> getExistingRecords()`
+
+*Example*
+[source, java]
+----
+public void myMethod()
+{
+   List<SObject> existing = this.triggerContext.getExistingRecords();
+}
+----
+
+=== Trigger State
+There are 6 method that provide input about the trigger state.
+
+*Syntax*
+[source, java]
+----
+oolean isAfter()
+Boolean isBefore()
+Boolean isDelete()
+Boolean isInsert()
+Boolean isUndelete()
+Boolean isUpdate()
+----
+
+*Example*
+[source, java]
+----
+public void myMethod()
+{
+   if (this.triggerContext.isAfter()) return;
+   ...
+}
+----
+
+=== Interested In
+A trigger can have multiple actions, each action might want to query the same related records.
+Therefore an action and register its interest in related parent and/or child records.
+Next to querying, there can also be two actions that want to update the same record.
+Registering the interested relationships will reduce the number of queries.
+These related records will be queried all at once before all the actions are run.
+
+A trigger action can be invoked twice, on-before and on-after,
+therefore the `onBeforeWork` can be invoked twice,
+in those cases you need to be specific which related record need to queried when.
+
+==== Parent records
+*Syntax* +
+`List<SObject> interestedIn(SObjectField idField, Set<SObjectField> fields)`
+
+*Parameters*
+
+- idField +
+The SObjectField of the relationship
+- fields +
+A set of SObjectFields on the parent relationship that need to be queried
+
+
+*Example*
+[source, java]
+----
+public override void onBeforeWork()
+{
+    if (this.triggerContext.isBefore())
+    {
+        // SELECT Account.Name, ... FROM Contact
+        this.triggerContext.interestedIn(
+                Schema.Contact.AccountId,
+                new Set<SObjectField>{ Schema.Account.Name });
+    }
+    else if (this.triggerContext.isAfter())
+    {
+        // SELECT Account.Rating, ... FROM Contact
+        this.triggerContext.interestedIn(
+                Schema.Contact.AccountId,
+                new Set<SObjectField>{ Schema.Account.Rating });
+    }
+    // ...
+}
+
+public override void onBeforeUpdate()
+{
+    IAccounts accounts =
+            Accounts.newInstance(
+                    this.triggerContext.getRelated(Schema.Account.SObjectType)
+            );
+    // ...
+}
+----
+
+==== Child records
+*Syntax* +
+`List<SObject> interestedIn(String relationshipName, Set<SObjectField> fields)`
+
+*Parameters*
+
+- relationshipName +
+The name of the child relationship
+- fields +
+A set of SObjectFields on the child relationship that need to be queried
+
+
+*Example*
+[source, java]
+----
+public override void onBeforeWork()
+{
+    if (this.triggerContext.isBefore())
+    {
+        // SELECT Id, (SELECT LastName FROM Contacts), ... FROM Account
+        this.triggerContext.interestedIn(
+                'Contacts',
+                new Set<SObjectField>{ Schema.Contact.LastName });
+    }
+    // ...
+}
+
+public override void onBeforeUpdate()
+{
+    IContacts contacts =
+            Contacts.newInstance(
+                    this.triggerContext.getRelated('Contacts')
+            );
+    // ...
+}
+----
+
+
+==== Unrelated records
+*Syntax* +
+`List<SObject> interestedIn(SObjectType sObjectType, SObjectField idField, Set<Id> values, Set<SObjectField> fields)`
+
+*Parameters*
+
+- sObjectType +
+The SObjectType of the object to query
+- sObjectField +
+The SObjectField Id field used to filter based on the given values
+- values +
+A set of Id values to filter by
+- fields +
+A set of SObjectFields on the child relationship that need to be queried
+
+*Example*
+[source, java]
+----
+public override void onBeforeWork()
+{
+    if (this.triggerContext.isBefore())
+    {
+        // SELECT Id, Alias, ... FROM User
+        this.triggerContext.interestedIn(
+                Schema.User,
+                Schema.User.Id,
+                new Set<Id>{ UserInfo.getUserId() },
+                new Set<SObjectField>{ Schema.User.Alias });
+    }
+    // ...
+}
+
+public override void onBeforeUpdate()
+{
+    IUsers users =
+            Users.newInstance(
+                    this.triggerContext.getRelated(Schema.User.SObjectType)
+            );
+    // ...
+}
+----
+
+=== UnitOfWork
+Trigger actions need the ability to do DML statements and do not want to update the same records twice.
+Actions can therefore register their work with the provided unitOfWork in the trigger context.
+That unitOfWork is invoked twice by the trigger handler, once after the on-before and once after the on-after work is completed.
+
+==== Register work
+
+*Syntax* +
+`List<SObject> registerSObject(SObjectType sObjectType)`
+`List<SObject> registerSObject(SObjectType sObjectType, SObjectType parentType)`
+
+*Parameters*
+
+- sObjectType +
+The SObjectType of the records that the unit of work need to handle
+- parentType _(optional)_ +
+The SObjectType of the parent SObjectType, used to define the order in which the unit of work will process the SObjectTypes
+
+*Example*
+[source, java]
+----
+public override void onBeforeWork()
+{
+    if (this.triggerContext.isBefore())
+    {
+        this.triggerContext.registerSObject(
+                Schema.Contact.SObjectType,
+                Schema.Account.SObjectType);
+        // ...
+    }
+}
+
+public override void onBeforeUpdate()
+{
+    // ...
+    IContacts contacts =
+            Contacts.newInstance(contactRecords)
+                    .setDoNotCall(true);
+    this.triggerContext.unitOfWork.registerDirty(
+            contactRecords,
+            new Set<SObjectField>{Schema.Contact.DoNotCall});
+    );
 }
 ----
